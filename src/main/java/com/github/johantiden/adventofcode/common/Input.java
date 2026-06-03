@@ -1,5 +1,11 @@
 package com.github.johantiden.adventofcode.common;
 
+import com.github.johantiden.adventofcode._2025.A2025_01;
+import com.google.common.io.Resources;
+
+import java.io.IOException;
+import java.net.URL;
+import java.nio.charset.Charset;
 import javax.annotation.Nonnull;
 
 public class Input {
@@ -22,5 +28,14 @@ public class Input {
 
     public static JList<String> splitComma(String input) {
         return split(",", input);
+    }
+
+    public static String readWholeFileAsString(String s) {
+        URL resource = A2025_01.class.getResource(s);
+        try {
+            return Resources.toString(resource, Charset.defaultCharset()).trim();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

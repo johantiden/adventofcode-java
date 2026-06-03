@@ -1,10 +1,13 @@
 package com.github.johantiden.adventofcode.common;
 
+import com.google.common.base.Preconditions;
+
 import java.util.function.BiFunction;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 
 public record Matrix<T>(JList<JList<T>> rows) {
 
@@ -18,7 +21,7 @@ public record Matrix<T>(JList<JList<T>> rows) {
     }
 
     public static <T> Matrix<T> repeat(T value, int width, int height) {
-        return of(JList.repeat(JList.repeat(value, width), height));
+        return of(Lists.repeat(Lists.repeat(value, width), height));
     }
 
     public Matrix<PointInt> allCoordinates() {
@@ -67,6 +70,14 @@ public record Matrix<T>(JList<JList<T>> rows) {
     }
 
     public static <T> Matrix<T> of(JList<JList<T>> inner) {
+
+        for (int i = 0; i < inner.size(); i++) {
+            JList<T> a = inner.get(i);
+            for (int j = 0; j < inner.size(); j++) {
+                JList<T> b = inner.get(j);
+                Preconditions.checkArgument(a.size() == b.size(), "All inner lists must have the same size, row " + i + " and " + j + " have different size.");
+            }
+        }
         return new Matrix<>(inner);
     }
 
@@ -111,6 +122,9 @@ public record Matrix<T>(JList<JList<T>> rows) {
     }
 
     public int width() {
+        if (rows.isEmpty()) {
+            return 0;
+        }
         return rows.get(0).size();
     }
 
@@ -143,11 +157,11 @@ public record Matrix<T>(JList<JList<T>> rows) {
     }
 
     public Matrix<T> with(PointInt coordinate, T value) {
-        return with(coordinate.x(), coordinate.y(), value);
+        return with(Math.toIntExact(coordinate.x()), Math.toIntExact(coordinate.y()), value);
     }
 
     public Matrix<T> with(PointInt coordinate, UnaryOperator<T> valueReplacer) {
-        return with(coordinate.x(), coordinate.y(), valueReplacer);
+        return with(Math.toIntExact(coordinate.x()), Math.toIntExact(coordinate.y()), valueReplacer);
     }
 
     public Matrix<T> with(int x, int y, UnaryOperator<T> valueReplacer) {
@@ -189,11 +203,28 @@ public record Matrix<T>(JList<JList<T>> rows) {
         return windows.map(windowReducer);
     }
 
-    public T getOrDefault(PointInt coordinate, T defaultValue) {
-        return getOrDefault(coordinate.x(), coordinate.y(), defaultValue);
+    public Matrix<Matrix<T>> slidingWindows(int windowWidth, int windowHeight, T zero) {
+        return mapWithCoordinates(pair -> {
+            PointInt coordinateInMatrix = pair.left();
+
+            Matrix<T> window = repeat(zero, windowWidth, windowHeight);
+            window = window.mapWithCoordinates(pair2 -> {
+                PointInt coordinateInKernel = pair2.left();
+                return getOrDefault(
+                        coordinateInMatrix.x() + coordinateInKernel.x(),
+                        coordinateInMatrix.y() + coordinateInKernel.y(),
+                        zero
+                );
+            });
+            return window;
+        });
     }
 
-    private T getOrDefault(int x, int y, T defaultValue) {
+    public T getOrDefault(PointInt coordinate, T defaultValue) {
+        return getOrDefault(Math.toIntExact(coordinate.x()), Math.toIntExact(coordinate.y()), defaultValue);
+    }
+
+    public T getOrDefault(int x, int y, T defaultValue) {
         if (isInside(x, y)) {
             return get(x, y);
         } else {
@@ -208,11 +239,25 @@ public record Matrix<T>(JList<JList<T>> rows) {
     }
 
     public boolean isInside(PointInt coordinate) {
-        return isInside(coordinate.x(), coordinate.y());
+        return isInside(Math.toIntExact(coordinate.x()), Math.toIntExact(coordinate.y()));
     }
 
     public boolean isInside(int x, int y) {
         return x >= 0 && y >= 0 && x < width() && y < height();
+    }
+
+    public Matrix<T> selectRows(JList<Integer> indices) {
+        JList<JList<T>> newMatrix = indices.map(this::getRow);
+        return new Matrix<>(newMatrix);
+    }
+
+    public Matrix<T> selectColumns(JList<Integer> indices) {
+        if (indices.isEmpty()) {
+            throw new IllegalArgumentException("You can't select \"no columns\"");
+        }
+        JList<JList<T>> newMatrix = indices.map(this::getColumn);
+        return new Matrix<>(newMatrix)
+                .transpose();
     }
 
     public enum Convolution {
@@ -226,4 +271,11 @@ public record Matrix<T>(JList<JList<T>> rows) {
                 + rows +
                 '}';
     }
+
+    public String toStringDense() {
+        return rows()
+                .map(row -> row.stream().map(Object::toString).collect(Collectors.joining()))
+                .stream().collect(Collectors.joining("\n"));
+    }
+
 }

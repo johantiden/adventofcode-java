@@ -1099,7 +1099,7 @@ public class A2021_03 {
                 .reversed()
                 .map(i -> (int) StrictMath.pow(2, i));
         JList<Integer> binaryAsInt = binary.map(A2021_03::asInt);
-        return JList.zip(binaryValues, binaryAsInt)
+        return Lists.zip(binaryValues, binaryAsInt)
                 .map(pair -> pair.left()*pair.right())
                 .reduce(0, Integer::sum);
     }

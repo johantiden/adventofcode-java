@@ -1,6 +1,7 @@
 package com.github.johantiden.adventofcode._2021;
 
 import com.github.johantiden.adventofcode.common.JList;
+import com.github.johantiden.adventofcode.common.JSet;
 import com.github.johantiden.adventofcode.common.Lists;
 import com.github.johantiden.adventofcode.common.Matrix;
 import com.github.johantiden.adventofcode.common.Pair;
@@ -161,17 +162,16 @@ public class A2021_09 {
     }
 
     private static Integer calculateSizeOfBasin(PointInt lowest, Matrix<Integer> heightMap) {
-        JList<PointInt> pointsInBasin = findNeighborsRecursive(JList.of(lowest), heightMap);
+        JSet<PointInt> pointsInBasin = findNeighborsRecursive(JSet.of(lowest), heightMap);
         return pointsInBasin.size();
     }
 
-    private static JList<PointInt> findNeighborsRecursive(JList<PointInt> points, Matrix<Integer> heightMap) {
+    private static JSet<PointInt> findNeighborsRecursive(JSet<PointInt> points, Matrix<Integer> heightMap) {
         Predicate<PointInt> isInSameBasin = p -> heightMap.getOrDefault(p, 9) < 9;
 
-        JList<PointInt> morePoints = points
-                .flatMap(p -> p.neighbors4().filter(isInSameBasin))
-                .concat(points)
-                .distinct();
+        JSet<PointInt> morePoints = points
+                .flatMap(p -> p.neighbors4().filter(isInSameBasin).distinct())
+                .concat(points);
 
         if (morePoints.size() > points.size()) {
             return findNeighborsRecursive(morePoints, heightMap);

@@ -255,14 +255,14 @@ cdf feacb dfbac dbfcga bfgda adgc dc fdebga gcefdb dbaegfc | gbeafd fabdcg dcf c
 
         return rows
                 .map(row -> {
-                    JMap<String, Integer> solution = Deducer.deduce(row.left());
+                    JMap<String, Long> solution = Deducer.deduce(row.left());
                     return decode(solution, row.right());
                 })
                 .reduce(0L, Long::sum);
     }
 
-    static long decode(JMap<String, Integer> solution, JList<String> signal) {
-        JList<Integer> decoded = signal
+    static long decode(JMap<String, Long> solution, JList<String> signal) {
+        JList<Long> decoded = signal
                 .map(word -> solution.getOrThrow(key -> isAnagram(key, word)));
         String concat = decoded
                 .reduce("", (a, b) -> a + b);
@@ -284,9 +284,9 @@ cdf feacb dfbac dbfcga bfgda adgc dc fdebga gcefdb dbaegfc | gbeafd fabdcg dcf c
 
 
     private static class Deducer {
-        static JMap<String, Integer> deduce(JList<String> inputs) {
-            JMap<String, JList<Integer>> hypotheses = full(inputs);
-            JMap<String, Integer> deduced = JMap.empty();
+        static JMap<String, Long> deduce(JList<String> inputs) {
+            JMap<String, JList<Long>> hypotheses = full(inputs);
+            JMap<String, Long> deduced = JMap.empty();
             State state = new State(deduced, hypotheses);
 
             State solution = deduceRecursively(state);
@@ -304,12 +304,12 @@ cdf feacb dfbac dbfcga bfgda adgc dc fdebga gcefdb dbaegfc | gbeafd fabdcg dcf c
             .plus(state -> solveIfLengthEquals(state, 3, 7))
             .plus(state -> solveIfLengthEquals(state, 7, 8))
             .plus(state -> solveIfLengthEquals(state, 4, 4))
-            .plus(state -> reduceIfLengthEquals(state, 5, JList.of(2, 3, 5)))
-            .plus(state -> reduceIfLengthEquals(state, 6, JList.of(0, 6, 9)))
+            .plus(state -> reduceIfLengthEquals(state, 5, JList.of(2l, 3l, 5l)))
+            .plus(state -> reduceIfLengthEquals(state, 6, JList.of(0l, 6l, 9l)))
             .plus(Deducer::removeAsHypothesisIfAlreadySolved)
-            .plus(state -> ifContainsOnlyTheseAreValid(state, 1, JList.of(0, 1, 3, 4, 7, 8, 9)))
-            .plus(state -> ifContainsOnlyTheseAreValid(state, 4, JList.of(4, 8, 9)))
-            .plus(state -> ifContainedOnlyTheseAreValid(state, 6, JList.of(5, 6))            );
+            .plus(state -> ifContainsOnlyTheseAreValid(state, 1, JList.of(0l, 1l, 3l, 4l, 7l, 8l, 9l)))
+            .plus(state -> ifContainsOnlyTheseAreValid(state, 4, JList.of(4l, 8l, 9l)))
+            .plus(state -> ifContainedOnlyTheseAreValid(state, 6, JList.of(5l, 6l)));
 
 
             State state = deducers
@@ -325,7 +325,7 @@ cdf feacb dfbac dbfcga bfgda adgc dc fdebga gcefdb dbaegfc | gbeafd fabdcg dcf c
         }
 
         private static State removeAsHypothesisIfAlreadySolved(State state) {
-            for (Integer deduced : state.deduced.values().iterable()) {
+            for (Long deduced : state.deduced.values().iterable()) {
                 State newState = new State(
                         state.deduced,
                         state.hypotheses.mapValues(list -> list.minus(deduced))
@@ -337,7 +337,7 @@ cdf feacb dfbac dbfcga bfgda adgc dc fdebga gcefdb dbaegfc | gbeafd fabdcg dcf c
             return state;
         }
 
-        private static State ifContainsOnlyTheseAreValid(State state, int deducedAlready, JList<Integer> onlyThese) {
+        private static State ifContainsOnlyTheseAreValid(State state, int deducedAlready, JList<Long> onlyThese) {
             JList<String> ones = state.deduced.keysWhereValue(i -> i == deducedAlready);
 
             if (!ones.isEmpty()) {
@@ -357,7 +357,7 @@ cdf feacb dfbac dbfcga bfgda adgc dc fdebga gcefdb dbaegfc | gbeafd fabdcg dcf c
             return state;
         }
 
-        private static State ifContainedOnlyTheseAreValid(State state, int deducedAlready, JList<Integer> onlyThese) {
+        private static State ifContainedOnlyTheseAreValid(State state, int deducedAlready, JList<Long> onlyThese) {
             JList<String> ones = state.deduced.keysWhereValue(i -> i == deducedAlready);
 
             if (!ones.isEmpty()) {
@@ -385,20 +385,20 @@ cdf feacb dfbac dbfcga bfgda adgc dc fdebga gcefdb dbaegfc | gbeafd fabdcg dcf c
                     ));
         }
 
-        private static State reduceIfLengthEquals(State state, int length, JList<Integer> remainingHypotheses) {
+        private static State reduceIfLengthEquals(State state, int length, JList<Long> remainingHypotheses) {
             return state.hypotheses.keysWhereKey(key -> key.length() == length)
                     .reduce(state, onlyTheseHypothesesAreValid(remainingHypotheses));
         }
 
         @Nonnull
-        private static BiFunction<State, String, State> onlyTheseHypothesesAreValid(JList<Integer> remainingHypotheses) {
+        private static BiFunction<State, String, State> onlyTheseHypothesesAreValid(JList<Long> remainingHypotheses) {
             return (s, key) -> new State(
                     s.deduced,
-                    s.hypotheses.with(key, remainingHypotheses::intersection)
+                    s.hypotheses.with(key, that -> remainingHypotheses.intersection(that))
             );
         }
 
-        private static State solveIfLengthEquals(State state, int length, int digit) {
+        private static State solveIfLengthEquals(State state, int length, long digit) {
             return state.hypotheses.keysWhereKey(key -> key.length() == length)
                     .reduce(state, (s, key) -> new State(
                             s.deduced.with(key, digit),
@@ -406,10 +406,10 @@ cdf feacb dfbac dbfcga bfgda adgc dc fdebga gcefdb dbaegfc | gbeafd fabdcg dcf c
                     ));
         }
 
-        private record State(JMap<String, Integer> deduced, JMap<String, JList<Integer>> hypotheses) {}
+        private record State(JMap<String, Long> deduced, JMap<String, JList<Long>> hypotheses) {}
 
-        private static JMap<String, JList<Integer>> full(JList<String> inputs) {
-            JList<Pair<String, JList<Integer>>> pairs = inputs
+        private static JMap<String, JList<Long>> full(JList<String> inputs) {
+            JList<Pair<String, JList<Long>>> pairs = inputs
                     .map(word -> new Pair<>(word, Lists.rangeClosed(9)));
             return JMap.toMap(pairs);
         }

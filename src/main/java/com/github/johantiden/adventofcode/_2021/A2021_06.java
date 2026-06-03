@@ -2,6 +2,7 @@ package com.github.johantiden.adventofcode._2021;
 
 import com.github.johantiden.adventofcode.common.Input;
 import com.github.johantiden.adventofcode.common.JList;
+import com.github.johantiden.adventofcode.common.Lists;
 
 public class A2021_06 {
 
@@ -29,7 +30,7 @@ public class A2021_06 {
     }
 
     private static JList<Long> histogram(JList<Integer> input) {
-        JList<Long> histogram = JList.repeat(0L, 9);
+        JList<Long> histogram = Lists.repeat(0L, 9);
 
         while (!input.isEmpty()) {
             Integer head = input.head();

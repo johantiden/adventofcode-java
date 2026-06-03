@@ -21,4 +21,20 @@ public record PointInt(int x, int y) {
     public PointInt plus(int x, int y) {
         return new PointInt(this.x+x, this.y+y);
     }
+
+    public PointInt down() {
+        return new PointInt(this.x, this.y + 1);
+    }
+
+    public PointInt left() {
+        return new PointInt(this.x - 1, this.y);
+    }
+
+    public PointInt right() {
+        return new PointInt(this.x + 1, this.y);
+    }
+
+    public PointDouble toDouble() {
+        return new PointDouble(x, y);
+    }
 }

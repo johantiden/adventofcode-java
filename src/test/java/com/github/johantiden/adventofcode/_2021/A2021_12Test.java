@@ -1,7 +1,5 @@
 package com.github.johantiden.adventofcode._2021;
 
-import com.github.johantiden.adventofcode.common.graph.Edge;
-import com.github.johantiden.adventofcode.common.graph.Graph;
 import org.junit.jupiter.api.Test;
 
 import static org.hamcrest.CoreMatchers.is;
@@ -108,7 +106,7 @@ DD-ko
 
     @Test
     public void testParse() {
-        Graph graph = A2021_12.parse(FIRST_EXAMPLE);
-        assertThat(graph.edges().get(0), is(new Edge("start", "A")));
+        A2021_12.Graph graph = A2021_12.parse(FIRST_EXAMPLE);
+        assertThat(graph.edges().get(0), is(new A2021_12.Edge("start", "A")));
     }
 }

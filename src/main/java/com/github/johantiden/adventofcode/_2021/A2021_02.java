@@ -1,7 +1,6 @@
 package com.github.johantiden.adventofcode._2021;
 
 import com.github.johantiden.adventofcode.common.JList;
-import com.github.johantiden.adventofcode.common.Pair;
 
 public class A2021_02 {
 
@@ -17,22 +16,23 @@ public class A2021_02 {
         return submarineB.x * submarineB.depth;
     }
 
-    private static JList<Pair<String, Integer>> parse(JList<String> input) {
+    private static JList<Command> parse(JList<String> input) {
         return input.map(A2021_02::parse);
     }
 
-    private static Pair<String, Integer> parse(String row) {
+    private static Command parse(String row) {
         String[] s = row.split(" ");
-        return new Pair<>(
+        return new Command(
                 s[0],
-                Integer.valueOf(s[1])
+                Integer.parseInt(s[1])
         );
     }
 
-    private static Submarine moveB(Submarine sub, Pair<String, Integer> command) {
-        Integer amplitude = command.right();
+    record Command(String command, int amplitude) {}
+    private static Submarine moveB(Submarine sub, Command command) {
+        int amplitude = command.amplitude();
 
-        return switch (command.left()) {
+        return switch (command.command()) {
             case "forward" -> new Submarine(sub.x + amplitude, sub.depth + sub.aim*amplitude, sub.aim);
             case "down" -> new Submarine(sub.x, sub.depth, sub.aim + amplitude);
             case "up" -> new Submarine(sub.x, sub.depth, sub.aim - amplitude);
@@ -40,10 +40,10 @@ public class A2021_02 {
         };
     }
 
-    private static Submarine moveA(Submarine sub, Pair<String, Integer> command) {
-        Integer amplitude = command.right();
+    private static Submarine moveA(Submarine sub, Command command) {
+        int amplitude = command.amplitude();
 
-        return switch (command.left()) {
+        return switch (command.command()) {
             case "forward" -> new Submarine(sub.x + amplitude, sub.depth, 0);
             case "down" -> new Submarine(sub.x, sub.depth + amplitude, 0);
             case "up" -> new Submarine(sub.x, sub.depth - amplitude, 0);

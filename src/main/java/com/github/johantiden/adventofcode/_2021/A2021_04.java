@@ -2,7 +2,6 @@ package com.github.johantiden.adventofcode._2021;
 
 import com.github.johantiden.adventofcode.common.JList;
 import com.github.johantiden.adventofcode.common.Matrix;
-import com.github.johantiden.adventofcode.common.Pair;
 
 import java.util.function.Predicate;
 
@@ -637,26 +636,26 @@ public class A2021_04 {
 """;
 
     static int a(String input) {
-        Pair<JList<Bingo.Board>, JList<Integer>> winningState = findWinners(parse(input));
+        Result winningState = findWinners(parse(input));
         return getBingoScore(winningState);
     }
 
     static int b(String input) {
         Bingo bingo = parse(input);
         while (bingo.boards().size() > 1) {
-            Pair<JList<Bingo.Board>, JList<Integer>> winningState = findWinners(bingo);
-            JList<Bingo.Board> minusWinners = bingo.boards().minusAll(winningState.left());
+            Result winningState = findWinners(bingo);
+            JList<Bingo.Board> minusWinners = bingo.boards().minusAll(winningState.winners());
             bingo = new Bingo(bingo.generator, minusWinners);
         }
 
         return getBingoScore(findWinners(bingo));
     }
 
-    private static int getBingoScore(Pair<JList<Bingo.Board>, JList<Integer>> winningState) {
-        assert winningState.left().size() == 1;
+    private static int getBingoScore(Result winningState) {
+        assert winningState.winners().size() == 1;
 
-        Bingo.Board winningBoard = winningState.left().get(0);
-        JList<Integer> winningSequence = winningState.right();
+        Bingo.Board winningBoard = winningState.winners().get(0);
+        JList<Integer> winningSequence = winningState.generator();
 
         JList<Integer> numbersNotMatched = winningBoard.board.flatten()
                 .filter(i -> !winningSequence.contains(i));
@@ -669,12 +668,14 @@ public class A2021_04 {
         return sum * last;
     }
 
-    private static Pair<JList<Bingo.Board>, JList<Integer>> findWinners(Bingo bingo) {
+    record Result(JList<Bingo.Board> winners, JList<Integer> generator) {}
+
+    private static Result findWinners(Bingo bingo) {
         for (int i = 0; i < bingo.generator.size(); i++) {
             Bingo bingoLimited = new Bingo(bingo.generator.head(i), bingo.boards);
             JList<Bingo.Board> winners = findWinnersImmediate(bingoLimited);
             if (!winners.isEmpty()) {
-                return new Pair<>(winners, bingoLimited.generator);
+                return new Result(winners, bingoLimited.generator);
             }
         }
         throw new IllegalStateException();

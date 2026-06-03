@@ -2,10 +2,10 @@ package com.github.johantiden.adventofcode._2021;
 
 import com.github.johantiden.adventofcode.common.Input;
 import com.github.johantiden.adventofcode.common.JList;
-import com.github.johantiden.adventofcode.common.LineInt;
+import com.github.johantiden.adventofcode.common.LineLong;
 import com.github.johantiden.adventofcode.common.Lists;
 import com.github.johantiden.adventofcode.common.Matrix;
-import com.github.johantiden.adventofcode.common.PointInt;
+import com.github.johantiden.adventofcode.common.PointLong;
 
 import javax.annotation.Nonnull;
 
@@ -532,7 +532,7 @@ public class A2021_05 {
     private static final boolean DEBUG = false;
 
     static Integer a(String input) {
-        JList<LineInt> lines = parse(input);
+        JList<LineLong> lines = parse(input);
         Matrix<Integer> canvas = makeCanvasThatFitsAllLines(lines);
 
         canvas = lines
@@ -544,7 +544,7 @@ public class A2021_05 {
     }
 
     static int b(String input) {
-        JList<LineInt> lines = parse(input);
+        JList<LineLong> lines = parse(input);
         Matrix<Integer> canvas = makeCanvasThatFitsAllLines(lines);
 
         canvas = lines
@@ -557,18 +557,18 @@ public class A2021_05 {
     }
 
     @Nonnull
-    private static Matrix<Integer> makeCanvasThatFitsAllLines(JList<LineInt> lines) {
-        JList<PointInt> allLineEndings = lines
+    private static Matrix<Integer> makeCanvasThatFitsAllLines(JList<LineLong> lines) {
+        JList<PointLong> allLineEndings = lines
                 .mapMulti((l, c) -> {
                     c.accept(l.start());
                     c.accept(l.end());
                 });
-        int width = allLineEndings
-                .map(PointInt::x)
-                .max(Integer::compareTo) + 1;
-        int height = allLineEndings
-                .map(PointInt::y)
-                .max(Integer::compareTo) + 1;
+        int width = Math.toIntExact(allLineEndings
+                .map(PointLong::x)
+                .max(Long::compareTo) + 1);
+        int height = Math.toIntExact(allLineEndings
+                .map(PointLong::y)
+                .max(Long::compareTo) + 1);
         return Matrix.repeat(0, width, height);
     }
 
@@ -597,47 +597,47 @@ public class A2021_05 {
         return i == 0 ? "." : String.valueOf(i);
     }
 
-    private static boolean isVertical(LineInt line) {
+    private static boolean isVertical(LineLong line) {
         return line.start().x() == line.end().x();
     }
 
-    private static Matrix<Integer> drawLine(Matrix<Integer> matrix, LineInt line) {
-        int dx = Integer.signum(line.end().x() - line.start().x());
-        int dy = Integer.signum(line.end().y() - line.start().y());
+    private static Matrix<Integer> drawLine(Matrix<Integer> matrix, LineLong line) {
+        int dx = Long.signum(line.end().x() - line.start().x());
+        int dy = Long.signum(line.end().y() - line.start().y());
 
-        int length = Math.max(line.getAreaOfInterest().width(), line.getAreaOfInterest().height());
+        long length = Math.max(line.getAreaOfInterest().width(), line.getAreaOfInterest().height());
 
-        JList<PointInt> pixels = Lists.rangeClosed(length)
+        JList<PointLong> pixels = Lists.rangeClosed(length)
                 .map(i -> {
-                    int x = line.start().x() + i * dx;
-                    int y = line.start().y() + i * dy;
-                    return new PointInt(x, y);
+                    long x = line.start().x() + i * dx;
+                    long y = line.start().y() + i * dy;
+                    return new PointLong(x, y);
                 });
 
         return pixels
                 .reduce(matrix, A2021_05::drawPixel);
     }
 
-    private static Matrix<Integer> drawPixel(Matrix<Integer> matrix, PointInt point) {
-        return matrix.with(point.x(), point.y(), pixel -> pixel + 1);
+    private static Matrix<Integer> drawPixel(Matrix<Integer> matrix, PointLong point) {
+        return matrix.with(Math.toIntExact(point.x()), Math.toIntExact(point.y()), pixel -> pixel + 1);
     }
 
-    private static boolean isHorizontal(LineInt line) {
+    private static boolean isHorizontal(LineLong line) {
         return line.start().y() == line.end().y();
     }
 
-    private static JList<LineInt> parse(String input) {
+    private static JList<LineLong> parse(String input) {
         JList<String> rows = Input.splitRows(input);
         return rows
                 .map(A2021_05::parseRow);
     }
 
-    private static LineInt parseRow(String row) {
+    private static LineLong parseRow(String row) {
         JList<Integer> coordinates = JList.of(row.replace(" -> ", ",").split(","))
                 .map(Integer::parseInt);
-        return new LineInt(
-                new PointInt(coordinates.get(0), coordinates.get(1)),
-                new PointInt(coordinates.get(2), coordinates.get(3))
+        return new LineLong(
+                new PointLong(coordinates.get(0), coordinates.get(1)),
+                new PointLong(coordinates.get(2), coordinates.get(3))
         );
     }
 }

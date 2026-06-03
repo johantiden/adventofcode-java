@@ -3,8 +3,10 @@ package com.github.johantiden.adventofcode.common;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
+import java.util.stream.LongStream;
 import javax.annotation.Nonnull;
 
 public class Lists {
@@ -43,8 +45,12 @@ public class Lists {
         return new JList<>(integers);
     }
 
-    public static JList<Integer> rangeClosed(int endInclusive) {
-        return new JList<>(IntStream.rangeClosed(0, endInclusive).boxed().toList());
+    public static JList<Long> rangeClosed(long endInclusive) {
+        return new JList<>(LongStream.rangeClosed(0, endInclusive).boxed().toList());
+    }
+
+    public static JList<Long> rangeClosed(long startInclusive, long endInclusive) {
+        return new JList<>(LongStream.rangeClosed(startInclusive, endInclusive).boxed().toList());
     }
 
     public static JList<Integer> rangeClosed(int startInclusive, int endInclusive) {
@@ -71,5 +77,62 @@ public class Lists {
     public static JList<Character> charactersOf(String string) {
         List<Character> chars = string.chars().mapToObj(i -> (char) i).toList();
         return new JList<>(chars);
+    }
+
+    public static <T> JList<T> repeat(T t, int count) {
+        ArrayList<T> list = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            list.add(t);
+        }
+        return new JList<>(list);
+    }
+
+    public static <T> JList<T> repeat(Supplier<T> tSupplier, int count) {
+        ArrayList<T> list = new ArrayList<>(count);
+        list.add(tSupplier.get());
+        return new JList<>(list);
+    }
+
+    public static <L, R> JList<Pair<L, R>> zip(JList<L> left, JList<R> right) {
+        if (left.size() != right.size()) {
+            throw new IllegalArgumentException("zip requires both lists to be of equal length! "
+                    + "left.size()=" + left.size() + ", "
+                    + "right.size()=" + right.size());
+        }
+
+        ArrayList<Pair<L, R>> newInner = new ArrayList<>(left.size());
+
+        for (int i = 0; i < left.size(); i++) {
+            newInner.add(new Pair<>(left.get(i), right.get(i)));
+        }
+
+        return new JList<>(newInner);
+    }
+
+    public static <A, B> JList<Pair<A, B>> cartesianProduct(JList<A> a, JList<B> b) {
+        List<Pair<A, B>> result = new ArrayList<>();
+
+        for (int i = 0; i < a.size(); i++) {
+            for (int j = 0; j < b.size(); j++) {
+                result.add(new Pair<>(a.get(i), b.get(j)));
+            }
+        }
+        return new JList<>(result);
+    }
+
+    /**
+     * Like cartesian product but only produces each pair one, i.e. the symmetrical shape of the cartesian product is reduced to a triangle.
+     */
+    public static <A, B> JList<Pair<A, B>> triangularProduct(JList<A> a, JList<B> b, boolean includeSelfPairs) {
+        List<Pair<A, B>> result = new ArrayList<>();
+
+        for (int i = 0; i < a.size(); i++) {
+            for (int j = i; j < b.size(); j++) {
+                if (i != j || includeSelfPairs) {
+                    result.add(new Pair<>(a.get(i), b.get(j)));
+                }
+            }
+        }
+        return new JList<>(result);
     }
 }

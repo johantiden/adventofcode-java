@@ -12,33 +12,17 @@ import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nonnull;
 
 public class JList<T> {
 
-    private final List<T> inner;
+    final List<T> inner;
 
     protected JList(List<T> inner) {
         this.inner = Objects.requireNonNull(inner);
-    }
-
-    public static <L, R> JList<Pair<L, R>> zip(JList<L> left, JList<R> right) {
-        if (left.size() != right.size()) {
-            throw new IllegalArgumentException("zip requires both lists to be of equal length! "
-                    + "left.size()=" + left.size() + ", "
-                    + "right.size()=" + right.size());
-        }
-
-        ArrayList<Pair<L, R>> newInner = new ArrayList<>(left.size());
-
-        for (int i = 0; i < left.size(); i++) {
-            newInner.add(new Pair<>(left.get(i), right.get(i)));
-        }
-
-        return new JList<>(newInner);
     }
 
     public static <T> JList<T> copyOf(Collection<T> list) {
@@ -54,20 +38,6 @@ public class JList<T> {
     public JList<T> with(int index, UnaryOperator<T> valueReplacer) {
         T newValue = valueReplacer.apply(inner.get(index));
         return with(index, newValue);
-    }
-
-    public static <T> JList<T> repeat(T t, int count) {
-        ArrayList<T> list = new ArrayList<>(count);
-        for (int i = 0; i < count; i++) {
-            list.add(t);
-        }
-        return new JList<>(list);
-    }
-
-    public static <T> JList<T> repeat(Supplier<T> tSupplier, int count) {
-        ArrayList<T> list = new ArrayList<>(count);
-        list.add(tSupplier.get());
-        return new JList<>(list);
     }
 
     public int size() {
@@ -131,6 +101,10 @@ public class JList<T> {
         return list.allMatches(this::contains);
     }
 
+    public JList<T> plusAll(@Nonnull JList<? extends T> list) {
+        return plusAll(list.inner);
+    }
+
     public JList<T> plusAll(@Nonnull Collection<? extends T> c) {
         ArrayList<T> newInner = new ArrayList<>(inner.size() + 1);
 
@@ -144,8 +118,32 @@ public class JList<T> {
         return inner.get(index);
     }
 
-    public int indexOf(Object o) {
+    public JList<T> getMultiple(JList<Integer> indices) {
+        List<T> newInner = new ArrayList<>(inner.size());
+        indices.forEach(i -> newInner.add(get(i)));
+        return new JList<>(newInner);
+    }
+
+    public int indexOf(T o) {
         return inner.indexOf(o);
+    }
+
+    public int firstIndexOf(Predicate<T> filter) {
+        for (int i = 0; i < inner.size(); i++) {
+            if (filter.test(get(i))) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    
+    public int lastIndexOf(Predicate<T> filter) {
+        for (int i = inner.size() - 1; i >= 0; i--) {
+            if (filter.test(get(i))) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     public static <T> JList<T> of() {
@@ -208,7 +206,7 @@ public class JList<T> {
     }
 
     public <R> JList<R> mapWithCoordinates(Function<Pair<Integer, T>, R> mapper) {
-        JList<Pair<Integer, T>> zip = zip(Lists.range(size()), this);
+        JList<Pair<Integer, T>> zip = Lists.zip(Lists.range(size()), this);
         return zip.map(mapper);
     }
 
@@ -242,7 +240,7 @@ public class JList<T> {
 
     @Override
     public String toString() {
-        return inner.toString();
+        return "JList{size="+size()+", "+ inner +"}";
     }
 
     public T findOne(Predicate<T> predicate) {
@@ -361,14 +359,15 @@ public class JList<T> {
     }
 
     public JList<T> intersection(JList<T> that) {
-        return this.concat(that)
+        return new JList<>(this.concat(that).stream()
                 .filter(this::contains)
                 .filter(that::contains)
-                .distinct();
+                .distinct()
+                .toList());
     }
 
-    public JList<T> distinct() {
-        return new JList<>(inner.stream().distinct().toList());
+    public JSet<T> distinct() {
+        return new JSet<>(inner.stream().distinct().collect(Collectors.toSet()));
     }
 
     public T findOne() {
@@ -377,5 +376,28 @@ public class JList<T> {
 
     public Iterable<T> iterable() {
         return inner;
+    }
+
+    public JList<T> subString(int i) {
+        List<T> newInner = inner.stream()
+                .skip(i)
+                .toList();
+        return new JList<>(newInner);
+    }
+
+    public long countIf(Predicate<T> predicate) {
+        return filter(predicate).stream().count();
+    }
+
+    public T getLast() {
+        return get(size() - 1);
+    }
+
+    public T getFirst() {
+        return get(0);
+    }
+
+    public JList<T> select(JList<Integer> indices) {
+        return indices.map(this::get);
     }
 }

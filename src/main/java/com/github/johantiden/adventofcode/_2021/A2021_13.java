@@ -24,13 +24,13 @@ public class A2021_13 {
     }
 
     private static Matrix<Boolean> drawCanvas(Pair<JList<PointInt>, JList<Fold>> parsed) {
-        int width = parsed.left()
+        int width = Math.toIntExact(parsed.left()
                 .map(PointInt::x)
-                .max(Comparator.naturalOrder()) + 1;
+                .max(Comparator.naturalOrder()) + 1);
 
-        int height = parsed.left()
+        int height = Math.toIntExact(parsed.left()
                 .map(PointInt::y)
-                .max(Comparator.naturalOrder()) + 1;
+                .max(Comparator.naturalOrder()) + 1);
 
         return parsed.left()
                 .reduce(Matrix.repeat(false, width, height), (matrix, pointInt) -> matrix.with(pointInt, true));

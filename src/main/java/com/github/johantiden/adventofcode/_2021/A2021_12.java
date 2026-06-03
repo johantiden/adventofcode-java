@@ -2,8 +2,7 @@ package com.github.johantiden.adventofcode._2021;
 
 import com.github.johantiden.adventofcode.common.Input;
 import com.github.johantiden.adventofcode.common.JList;
-import com.github.johantiden.adventofcode.common.graph.Edge;
-import com.github.johantiden.adventofcode.common.graph.Graph;
+import com.github.johantiden.adventofcode.common.JSet;
 
 import java.util.Comparator;
 import java.util.function.BiFunction;
@@ -22,7 +21,7 @@ public class A2021_12 {
         Graph graph = parse(input);
         WalkState state = new WalkState(graph, JList.of("start"));
 
-        JList<JList<String>> possibleWalks = state.getPossibleWalks(WalkState::pruneLowercaseWhenLeavingIt)
+        JSet<JList<String>> possibleWalks = state.getPossibleWalks(WalkState::pruneLowercaseWhenLeavingIt)
                 .distinct();
 
         return possibleWalks.size();
@@ -32,7 +31,7 @@ public class A2021_12 {
         Graph graph = parse(input);
         WalkState state = new WalkState(graph, JList.of("start"));
 
-        JList<JList<String>> possibleWalks = state.getPossibleWalks(WalkState::pruneLowercaseWhenLeavingItAndHasBeenThereTwice)
+        JSet<JList<String>> possibleWalks = state.getPossibleWalks(WalkState::pruneLowercaseWhenLeavingItAndHasBeenThereTwice)
                 .distinct();
 
         return possibleWalks.size();
@@ -118,4 +117,32 @@ public class A2021_12 {
     }
 
 
+    public static record Graph(JList<Edge> edges) {
+        public JSet<String> getPossibleStepsFrom(String position) {
+            JList<String> goingRight = edges
+                    .filter(e -> e.a().equals(position))
+                    .map(Edge::b);
+            JList<String> goingLeft = edges.filter(e -> e.b().equals(position))
+                    .map(Edge::a);
+
+            return goingRight
+                    .concat(goingLeft)
+                    .distinct();
+        }
+
+        public Graph withoutNode(String step) {
+            return new Graph(
+                    edges
+                            .filter(e -> !e.a().equals(step))
+                            .filter(e -> !e.b().equals(step))
+            );
+        }
+    }
+
+    public static record Edge(String a, String b) {
+        @Override
+        public String toString() {
+            return a + "-" + b;
+        }
+    }
 }

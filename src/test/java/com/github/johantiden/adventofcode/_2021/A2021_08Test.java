@@ -24,17 +24,17 @@ public class A2021_08Test {
 
     @Test
     public void testDecode() {
-        JMap<String, Integer> dictionary = JMap.<String, Integer>empty()
-                .with("acedgfb", 8)
-                .with("cdfbe", 5)
-                .with("gcdfa", 2)
-                .with("fbcad", 3)
-                .with("dab", 7)
-                .with("cefabd", 9)
-                .with("cdfgeb", 6)
-                .with("eafb", 4)
-                .with("cagedb", 0)
-                .with("ab", 1);
+        JMap<String, Long> dictionary = JMap.<String, Long>empty()
+                .with("acedgfb", 8l)
+                .with("cdfbe", 5l)
+                .with("gcdfa", 2l)
+                .with("fbcad", 3l)
+                .with("dab", 7l)
+                .with("cefabd", 9l)
+                .with("cdfgeb", 6l)
+                .with("eafb", 4l)
+                .with("cagedb", 0l)
+                .with("ab", 1l);
         JList<String> signal = JList.of("cdfeb", "fcadb", "cdfeb", "cdbaf");
         long actual = A2021_08.decode(dictionary, signal);
         assertThat(actual, is(5353L));
